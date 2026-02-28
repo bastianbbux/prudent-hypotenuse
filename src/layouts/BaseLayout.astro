@@ -1,0 +1,125 @@
+---
+// BaseLayout.astro
+// This file wraps every page. Anything here appears on ALL pages.
+// The <slot /> is where each page's unique content gets inserted.
+
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = 'The Prudent Hypotenuse',
+  description = 'Thinking through technology, productivity, homeownership, and the occasional story.',
+} = Astro.props;
+---
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content={description} />
+  <title>{title}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Playfair+Display:ital,wght@0,700;0,900;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+</head>
+<body>
+
+  <header>
+    <a href="/" class="logo">
+      <span class="logo-symbol">∠</span>
+      <span class="logo-text">The Prudent Hypotenuse</span>
+    </a>
+    <nav>
+      <a href="/category/technology">Technology</a>
+      <a href="/category/productivity">Productivity</a>
+      <a href="/category/housing">Housing</a>
+      <a href="/category/writing">Writing</a>
+      <a href="#subscribe" class="nav-subscribe">Subscribe</a>
+    </nav>
+  </header>
+
+  <main>
+    <slot />
+  </main>
+
+  <footer>
+    <div>© {new Date().getFullYear()} The Prudent Hypotenuse</div>
+    <div>Built with <span>∠</span> and strong opinions</div>
+  </footer>
+
+</body>
+</html>
+
+<style>
+  header {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(15,14,12,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 60px;
+  }
+
+  .logo {
+    display: flex; align-items: baseline; gap: 0.5rem;
+    text-decoration: none;
+  }
+  .logo-symbol {
+    font-family: var(--mono);
+    font-size: 1rem;
+    color: var(--rust);
+    letter-spacing: -0.02em;
+  }
+  .logo-text {
+    font-family: var(--serif);
+    font-size: 1.15rem;
+    color: var(--text);
+    letter-spacing: 0.01em;
+  }
+
+  nav { display: flex; gap: 0.25rem; align-items: center; }
+  nav a {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-dim);
+    text-decoration: none;
+    padding: 0.4rem 0.75rem;
+    border-radius: 2px;
+    transition: color 0.2s, background 0.2s;
+  }
+  nav a:hover { color: var(--tan); background: rgba(200,169,126,0.06); }
+  .nav-subscribe {
+    margin-left: 0.5rem;
+    background: var(--rust) !important;
+    color: var(--text) !important;
+    padding: 0.4rem 0.9rem !important;
+  }
+  .nav-subscribe:hover { background: #c96840 !important; }
+
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    color: var(--text-dim);
+    letter-spacing: 0.05em;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  footer span { color: var(--rust); }
+
+  @media (max-width: 768px) {
+    nav a:not(.nav-subscribe) { display: none; }
+  }
+</style>

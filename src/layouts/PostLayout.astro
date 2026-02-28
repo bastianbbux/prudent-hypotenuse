@@ -1,0 +1,220 @@
+---
+// PostLayout.astro
+// Wraps every individual blog post. The post's content flows into <slot />.
+// "frontmatter" is the metadata from the top of each .md post file.
+
+import BaseLayout from './BaseLayout.astro';
+import '../styles/global.css';
+
+interface Props {
+  frontmatter: {
+    title: string;
+    description: string;
+    date: string;
+    category: string;
+    readTime: string;
+  };
+}
+
+const { frontmatter } = Astro.props;
+
+// Map category names to their accent colors
+const categoryColors: Record<string, string> = {
+  technology: 'tag-tech',
+  productivity: 'tag-prod',
+  housing: 'tag-housing',
+  writing: 'tag-writing',
+};
+const tagClass = categoryColors[frontmatter.category.toLowerCase()] ?? 'tag-writing';
+
+// Format date nicely: "2025-02-18" → "February 18, 2025"
+const dateObj = new Date(frontmatter.date + 'T00:00:00');
+const formattedDate = dateObj.toLocaleDateString('en-US', {
+  year: 'numeric', month: 'long', day: 'numeric'
+});
+---
+
+<BaseLayout title={`${frontmatter.title} — The Prudent Hypotenuse`} description={frontmatter.description}>
+  <article class="post-wrapper">
+
+    <header class="post-header">
+      <div class="post-meta-top">
+        <span class={`post-tag ${tagClass}`}>{frontmatter.category}</span>
+        <span class="post-date">{formattedDate}</span>
+        <span class="post-read">{frontmatter.readTime}</span>
+      </div>
+      <h1 class="post-title">{frontmatter.title}</h1>
+      <p class="post-description">{frontmatter.description}</p>
+      <div class="post-divider"></div>
+    </header>
+
+    <div class="post-body">
+      <slot />
+    </div>
+
+    <footer class="post-footer">
+      <a href="/" class="back-link">← Back to all posts</a>
+    </footer>
+
+  </article>
+</BaseLayout>
+
+<style>
+  .post-wrapper {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 4rem 2rem 6rem;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .post-header { margin-bottom: 2.5rem; }
+
+  .post-meta-top {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+    flex-wrap: wrap;
+  }
+
+  .post-tag {
+    font-family: var(--mono);
+    font-size: 0.6rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 0.2rem 0.5rem;
+    border-radius: 2px;
+  }
+  .tag-tech     { background: rgba(110,140,106,0.15); color: var(--sage-lt); }
+  .tag-prod     { background: rgba(200,169,126,0.12); color: var(--tan); }
+  .tag-housing  { background: rgba(184,92,56,0.15);   color: #e07a58; }
+  .tag-writing  { background: rgba(122,112,104,0.2);  color: var(--text-mid); }
+
+  .post-date, .post-read {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    color: var(--text-dim);
+    letter-spacing: 0.04em;
+  }
+
+  .post-title {
+    font-family: var(--serif);
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 900;
+    line-height: 1.15;
+    color: var(--text);
+    letter-spacing: -0.02em;
+    margin-bottom: 1rem;
+  }
+
+  .post-description {
+    font-size: 1rem;
+    color: var(--text-mid);
+    line-height: 1.7;
+    max-width: 55ch;
+  }
+
+  .post-divider {
+    margin-top: 2rem;
+    height: 1px;
+    background: linear-gradient(to right, var(--rust), var(--sage), transparent);
+    opacity: 0.4;
+  }
+
+  /* ── Body copy styles (applies to Markdown content) ── */
+  .post-body {
+    font-size: 1rem;
+    line-height: 1.85;
+    color: var(--text-mid);
+  }
+
+  .post-body :global(h2) {
+    font-family: var(--serif);
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text);
+    margin: 2.5rem 0 0.75rem;
+    letter-spacing: -0.01em;
+  }
+
+  .post-body :global(h3) {
+    font-family: var(--serif);
+    font-size: 1.15rem;
+    font-style: italic;
+    color: var(--tan);
+    margin: 2rem 0 0.5rem;
+  }
+
+  .post-body :global(p) { margin-bottom: 1.4rem; }
+
+  .post-body :global(a) {
+    color: var(--tan);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .post-body :global(a:hover) { color: var(--text); }
+
+  .post-body :global(blockquote) {
+    border-left: 3px solid var(--rust);
+    padding: 0.5rem 0 0.5rem 1.5rem;
+    margin: 1.5rem 0;
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 1.1rem;
+    color: var(--tan);
+  }
+
+  .post-body :global(code) {
+    font-family: var(--mono);
+    font-size: 0.85em;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    padding: 0.15em 0.4em;
+    border-radius: 2px;
+    color: var(--sage-lt);
+  }
+
+  .post-body :global(pre) {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    padding: 1.25rem;
+    overflow-x: auto;
+    margin: 1.5rem 0;
+    border-radius: 2px;
+  }
+
+  .post-body :global(pre code) {
+    background: none;
+    border: none;
+    padding: 0;
+    font-size: 0.85rem;
+    line-height: 1.6;
+  }
+
+  .post-body :global(ul), .post-body :global(ol) {
+    padding-left: 1.5rem;
+    margin-bottom: 1.4rem;
+  }
+  .post-body :global(li) { margin-bottom: 0.4rem; }
+
+  .post-body :global(hr) {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 2.5rem 0;
+  }
+
+  .post-footer {
+    margin-top: 4rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .back-link {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    letter-spacing: 0.04em;
+    transition: color 0.2s;
+  }
+  .back-link:hover { color: var(--tan); }
+</style>

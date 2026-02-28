@@ -1,0 +1,169 @@
+---
+// src/pages/category/[category].astro
+// The [category] in the filename is a dynamic route.
+// Astro will generate one page per category: /category/technology, etc.
+
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const allPosts = await Astro.glob('../../content/posts/*.md');
+
+  // Get all unique categories
+  const categories = [...new Set(
+    allPosts.map(p => p.frontmatter.category?.toLowerCase()).filter(Boolean)
+  )];
+
+  return categories.map(category => ({
+    params: { category },
+    props: {
+      posts: allPosts
+        .filter(p => p.frontmatter.category?.toLowerCase() === category)
+        .sort((a, b) => new Date(b.frontmatter.date).valueOf() - new Date(a.frontmatter.date).valueOf()),
+      category,
+    },
+  }));
+}
+
+const { posts, category } = Astro.props;
+
+const tagClass: Record<string, string> = {
+  technology:   'tag-tech',
+  productivity: 'tag-prod',
+  housing:      'tag-housing',
+  writing:      'tag-writing',
+};
+
+const categoryLabel = category.charAt(0).toUpperCase() + category.slice(1);
+
+function formatDate(dateStr: string) {
+  return new Date(dateStr + 'T00:00:00').toLocaleDateString('en-US', {
+    year: 'numeric', month: 'short', day: 'numeric'
+  });
+}
+---
+
+<BaseLayout title={`${categoryLabel} — The Prudent Hypotenuse`}>
+  <div class="page-wrap">
+
+    <header class="cat-header">
+      <a href="/" class="back-link">← All Posts</a>
+      <div class="cat-label">
+        <span class={`cat-dot-lg dot-${category}`}></span>
+        {categoryLabel}
+      </div>
+      <p class="cat-count">{posts.length} {posts.length === 1 ? 'post' : 'posts'}</p>
+    </header>
+
+    <div class="posts">
+      {posts.map((post, i) => (
+        <a href={post.url} class="post-card">
+          <div class="post-num">{String(i + 1).padStart(2, '0')} ——</div>
+          <div class="post-body">
+            <div class="post-title">{post.frontmatter.title}</div>
+            <div class="post-excerpt">{post.frontmatter.description}</div>
+            <div class="post-footer-row">
+              <span class="post-date">{formatDate(post.frontmatter.date)}</span>
+              <span class="post-read">{post.frontmatter.readTime}</span>
+              <span class="post-arrow">→</span>
+            </div>
+          </div>
+        </a>
+      ))}
+    </div>
+
+  </div>
+</BaseLayout>
+
+<style>
+  .page-wrap {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 3rem 2rem 6rem;
+  }
+  .cat-header {
+    margin-bottom: 2.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+  }
+  .back-link {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    color: var(--text-dim);
+    letter-spacing: 0.04em;
+    transition: color 0.2s;
+    margin-right: auto;
+  }
+  .back-link:hover { color: var(--tan); }
+  .cat-label {
+    font-family: var(--serif);
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .cat-dot-lg {
+    width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
+  }
+  .dot-technology   { background: var(--sage); }
+  .dot-productivity { background: var(--tan); }
+  .dot-housing      { background: var(--rust); }
+  .dot-writing      { background: var(--text-dim); }
+
+  .cat-count {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    color: var(--text-dim);
+    letter-spacing: 0.06em;
+  }
+
+  .posts { display: flex; flex-direction: column; }
+  .post-card {
+    display: grid;
+    grid-template-columns: 100px 1fr;
+    gap: 1.5rem;
+    padding: 1.5rem 0;
+    border-bottom: 1px solid var(--border);
+    text-decoration: none;
+    color: inherit;
+    animation: fadeUp 0.5s ease both;
+  }
+  .post-card:hover .post-title { color: var(--tan); }
+  .post-card:hover .post-arrow { opacity: 1; transform: translateX(4px); }
+
+  .post-num {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    color: var(--border);
+    text-align: right;
+    align-self: start;
+    padding-top: 0.2rem;
+  }
+  .post-body { display: flex; flex-direction: column; gap: 0.4rem; }
+  .post-title {
+    font-family: var(--serif);
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--text);
+    transition: color 0.2s;
+  }
+  .post-excerpt { font-size: 0.85rem; color: var(--text-mid); line-height: 1.65; max-width: 60ch; }
+  .post-footer-row { display: flex; align-items: center; gap: 1rem; margin-top: 0.25rem; }
+  .post-date, .post-read {
+    font-family: var(--mono); font-size: 0.65rem; color: var(--text-dim); letter-spacing: 0.04em;
+  }
+  .post-arrow {
+    margin-left: auto; font-size: 0.9rem; color: var(--tan);
+    opacity: 0; transition: opacity 0.2s, transform 0.2s;
+  }
+
+  @media (max-width: 600px) {
+    .post-card { grid-template-columns: 60px 1fr; }
+    .cat-header { flex-wrap: wrap; }
+  }
+</style>

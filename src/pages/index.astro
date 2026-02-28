@@ -1,0 +1,383 @@
+---
+// src/pages/index.astro
+// This is your homepage. Astro reads all .md files from content/posts/
+// and automatically builds the list of posts — no manual updating needed!
+
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+// This is the magic line: grab every Markdown file from content/posts/
+const allPosts = await Astro.glob('../content/posts/*.md');
+
+// Sort posts by date, newest first
+const posts = allPosts
+  .sort((a, b) => new Date(b.frontmatter.date).valueOf() - new Date(a.frontmatter.date).valueOf());
+
+// Category tag CSS class lookup
+const tagClass: Record<string, string> = {
+  technology:   'tag-tech',
+  productivity: 'tag-prod',
+  housing:      'tag-housing',
+  writing:      'tag-writing',
+};
+
+// Count posts per category for the sidebar
+const categoryCounts = posts.reduce((acc: Record<string, number>, p) => {
+  const cat = p.frontmatter.category?.toLowerCase() ?? 'uncategorized';
+  acc[cat] = (acc[cat] ?? 0) + 1;
+  return acc;
+}, {});
+
+function formatDate(dateStr: string) {
+  return new Date(dateStr + 'T00:00:00').toLocaleDateString('en-US', {
+    year: 'numeric', month: 'short', day: 'numeric'
+  });
+}
+---
+
+<BaseLayout>
+
+  <!-- HERO -->
+  <div class="hero-wrap">
+    <div class="hero">
+      <div>
+        <div class="hero-eyebrow">// personal blog</div>
+        <h1 class="hero-title">The<br><em>Prudent</em><br>Hypotenuse</h1>
+        <p class="hero-sub">Thinking through technology, productivity, homeownership, and the occasional story — with care and a little geometry.</p>
+      </div>
+      <div class="hero-meta">
+        <div class="hero-stat"><span>{posts.length}</span>Posts</div>
+        <div class="hero-stat"><span>4</span>Topics</div>
+        <div class="hero-stat"><span>∑</span>Ideas</div>
+      </div>
+    </div>
+    <div class="accent-line"></div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main-wrap">
+
+    <!-- POST LIST -->
+    <section>
+      <div class="section-label">Latest Posts</div>
+      <div class="posts">
+        {posts.map((post, i) => (
+          <a href={post.url} class="post-card">
+            <div class="post-num">{String(i + 1).padStart(2, '0')} ——</div>
+            <div class="post-body">
+              <span class={`post-tag ${tagClass[post.frontmatter.category?.toLowerCase()] ?? 'tag-writing'}`}>
+                {post.frontmatter.category}
+              </span>
+              <div class="post-title">{post.frontmatter.title}</div>
+              <div class="post-excerpt">{post.frontmatter.description}</div>
+              <div class="post-footer-row">
+                <span class="post-date">{formatDate(post.frontmatter.date)}</span>
+                <span class="post-read">{post.frontmatter.readTime}</span>
+                <span class="post-arrow">→</span>
+              </div>
+            </div>
+          </a>
+        ))}
+
+        {posts.length === 0 && (
+          <div class="empty-state">
+            <p>No posts yet — your first one is waiting to be written.</p>
+          </div>
+        )}
+      </div>
+    </section>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+      <div class="sidebar-block">
+        <h3>About</h3>
+        <p class="about-text">A blog at the intersection of practical thinking and everyday curiosity — technology, getting things done, owning property, and writing that doesn't fit anywhere else.</p>
+        <div class="about-sig">— The Author</div>
+      </div>
+
+      <div class="sidebar-block">
+        <h3>Topics</h3>
+        <div class="category-list">
+          {[
+            { slug: 'technology',   label: 'Technology',   color: 'var(--sage)' },
+            { slug: 'productivity', label: 'Productivity', color: 'var(--tan)'  },
+            { slug: 'housing',      label: 'Housing',      color: 'var(--rust)' },
+            { slug: 'writing',      label: 'Writing',      color: 'var(--text-dim)' },
+          ].map(cat => (
+            <a href={`/category/${cat.slug}`} class="category-item">
+              <span class="cat-name">
+                <span class="cat-dot" style={`background:${cat.color}`}></span>
+                {cat.label}
+              </span>
+              <span class="cat-count">{String(categoryCounts[cat.slug] ?? 0).padStart(2, '0')}</span>
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <div class="sidebar-block" id="subscribe">
+        <h3>Stay in the Loop</h3>
+        <div class="subscribe-form">
+          <p>New posts, no noise. Unsubscribe whenever.</p>
+          <input type="email" placeholder="your@email.com" />
+          <button class="subscribe-btn">Subscribe →</button>
+        </div>
+      </div>
+
+    </aside>
+  </div>
+
+</BaseLayout>
+
+<style>
+  /* HERO */
+  .hero-wrap {
+    position: relative;
+    border-bottom: 1px solid var(--border);
+  }
+  .hero {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 5rem 2rem 3.5rem;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    gap: 2rem;
+    animation: fadeUp 0.7s ease both;
+  }
+  .hero-eyebrow {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--sage);
+    margin-bottom: 1rem;
+  }
+  .hero-title {
+    font-family: var(--serif);
+    font-size: clamp(2.8rem, 6vw, 5rem);
+    font-weight: 900;
+    line-height: 1;
+    color: var(--text);
+    letter-spacing: -0.02em;
+  }
+  .hero-title em {
+    font-style: italic;
+    font-weight: 400;
+    color: var(--tan);
+  }
+  .hero-sub {
+    margin-top: 1.25rem;
+    font-size: 0.95rem;
+    color: var(--text-mid);
+    max-width: 44ch;
+    line-height: 1.7;
+  }
+  .hero-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.5rem;
+    padding-bottom: 0.25rem;
+  }
+  .hero-stat {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    color: var(--text-dim);
+    text-align: right;
+    letter-spacing: 0.04em;
+  }
+  .hero-stat span {
+    display: block;
+    font-size: 1.6rem;
+    font-weight: 500;
+    color: var(--tan-dim);
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+  .accent-line {
+    position: absolute;
+    right: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: linear-gradient(to bottom, transparent, var(--rust) 40%, var(--sage) 70%, transparent);
+    opacity: 0.4;
+  }
+
+  /* MAIN LAYOUT */
+  .main-wrap {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 3rem 2rem 6rem;
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 3.5rem;
+    align-items: start;
+  }
+  .section-label {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--text-dim);
+    border-left: 2px solid var(--rust);
+    padding-left: 0.6rem;
+    margin-bottom: 1.75rem;
+  }
+
+  /* POST CARDS */
+  .posts { display: flex; flex-direction: column; }
+  .post-card {
+    display: grid;
+    grid-template-columns: 100px 1fr;
+    gap: 1.5rem;
+    padding: 1.5rem 0;
+    border-bottom: 1px solid var(--border);
+    text-decoration: none;
+    color: inherit;
+    animation: fadeUp 0.6s ease both;
+  }
+  .post-card:nth-child(1) { animation-delay: 0.1s; }
+  .post-card:nth-child(2) { animation-delay: 0.18s; }
+  .post-card:nth-child(3) { animation-delay: 0.26s; }
+  .post-card:nth-child(4) { animation-delay: 0.34s; }
+  .post-card:nth-child(5) { animation-delay: 0.42s; }
+  .post-card:hover .post-title { color: var(--tan); }
+  .post-card:hover .post-arrow { opacity: 1; transform: translateX(4px); }
+
+  .post-num {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    color: var(--border);
+    letter-spacing: 0.06em;
+    padding-top: 0.2rem;
+    text-align: right;
+    align-self: start;
+  }
+  .post-body { display: flex; flex-direction: column; gap: 0.4rem; }
+  .post-tag {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 0.6rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 0.2rem 0.5rem;
+    border-radius: 2px;
+    width: fit-content;
+  }
+  .tag-tech     { background: rgba(110,140,106,0.15); color: var(--sage-lt); }
+  .tag-prod     { background: rgba(200,169,126,0.12); color: var(--tan); }
+  .tag-housing  { background: rgba(184,92,56,0.15);   color: #e07a58; }
+  .tag-writing  { background: rgba(122,112,104,0.2);  color: var(--text-mid); }
+
+  .post-title {
+    font-family: var(--serif);
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--text);
+    transition: color 0.2s;
+  }
+  .post-excerpt {
+    font-size: 0.85rem;
+    color: var(--text-mid);
+    line-height: 1.65;
+    max-width: 60ch;
+  }
+  .post-footer-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 0.25rem;
+  }
+  .post-date, .post-read {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    color: var(--text-dim);
+    letter-spacing: 0.04em;
+  }
+  .post-arrow {
+    margin-left: auto;
+    font-size: 0.9rem;
+    color: var(--tan);
+    opacity: 0;
+    transition: opacity 0.2s, transform 0.2s;
+  }
+
+  .empty-state {
+    padding: 3rem 0;
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    letter-spacing: 0.04em;
+  }
+
+  /* SIDEBAR */
+  .sidebar { display: flex; flex-direction: column; gap: 2.5rem; position: sticky; top: 80px; }
+  .sidebar-block {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    padding: 1.5rem;
+    animation: fadeUp 0.7s 0.3s ease both;
+  }
+  .sidebar-block h3 {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--text-dim);
+    margin-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0.6rem;
+  }
+  .about-text { font-size: 0.85rem; color: var(--text-mid); line-height: 1.7; }
+  .about-sig { margin-top: 0.75rem; font-family: var(--serif); font-style: italic; font-size: 1rem; color: var(--tan); }
+
+  .category-list { display: flex; flex-direction: column; gap: 0.5rem; }
+  .category-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0.5rem 0.6rem;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: background 0.2s;
+    text-decoration: none;
+  }
+  .category-item:hover { background: var(--bg3); }
+  .cat-name { font-size: 0.82rem; color: var(--text-mid); display: flex; align-items: center; gap: 0.5rem; }
+  .cat-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .cat-count { font-family: var(--mono); font-size: 0.65rem; color: var(--text-dim); }
+
+  .subscribe-form { display: flex; flex-direction: column; gap: 0.6rem; }
+  .subscribe-form p { font-size: 0.82rem; color: var(--text-mid); line-height: 1.6; }
+  .subscribe-form input {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 0.55rem 0.75rem;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .subscribe-form input:focus { border-color: var(--tan-dim); }
+  .subscribe-form input::placeholder { color: var(--text-dim); }
+  .subscribe-btn {
+    background: var(--rust);
+    color: var(--text);
+    border: none;
+    padding: 0.6rem;
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .subscribe-btn:hover { background: #c96840; }
+
+  @media (max-width: 768px) {
+    .main-wrap { grid-template-columns: 1fr; }
+    .sidebar { position: static; }
+    .hero { grid-template-columns: 1fr; }
+    .post-card { grid-template-columns: 60px 1fr; }
+  }
+</style>

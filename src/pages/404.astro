@@ -1,0 +1,50 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout title="404 — The Prudent Hypotenuse">
+  <div class="not-found">
+    <div class="code">404</div>
+    <h1>This page doesn't exist.</h1>
+    <p>Even the most careful cartographer draws a blank sometimes.</p>
+    <a href="/">← Back to home</a>
+  </div>
+</BaseLayout>
+
+<style>
+  .not-found {
+    max-width: 500px;
+    margin: 0 auto;
+    padding: 8rem 2rem;
+    text-align: center;
+    animation: fadeUp 0.6s ease both;
+  }
+  .code {
+    font-family: var(--mono);
+    font-size: 6rem;
+    font-weight: 500;
+    color: var(--border);
+    line-height: 1;
+    margin-bottom: 1.5rem;
+    letter-spacing: -0.04em;
+  }
+  h1 {
+    font-family: var(--serif);
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 0.75rem;
+  }
+  p {
+    font-size: 0.95rem;
+    color: var(--text-mid);
+    margin-bottom: 2rem;
+  }
+  a {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--tan);
+    letter-spacing: 0.04em;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+</style>
